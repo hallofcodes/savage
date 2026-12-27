@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@layer base {
+    body {
+        @apply bg-neutral-950 text-neutral-100 antialiased;
+    }
+}
+
+@layer components {
+    .field {
+        @apply w-full rounded-xl border border-neutral-700 bg-neutral-900 px-4 py-2.5 text-neutral-100 outline-none focus:border-orange-500;
+    }
+    .btn {
+        @apply inline-block cursor-pointer rounded-full bg-gradient-to-r from-orange-600 to-amber-400 px-5 py-2.5 font-bold text-neutral-950 disabled:opacity-50;
+    }
+    .ghost {
+        @apply inline-block cursor-pointer rounded-full border border-neutral-700 px-4 py-1.5 text-sm hover:border-orange-500;
+    }
+}
+
+/* Theme defaults sit in the base layer so a user's own CSS always wins. */
+@layer base {
+    .sv-theme {
+        min-height: 80vh;
+        padding: 2rem 1rem;
+    }
+    .sv-theme .avatar {
+        font-size: 3.5rem;
+    }
+    .sv-theme .name {
+        font-size: 1.875rem;
+        font-weight: 900;
+    }
+    .sv-theme .handle {
+        opacity: 0.6;
+    }
+    .sv-theme .card {
+        padding: 1rem;
+    }
+    .sv-theme .message {
+        font-size: 1.125rem;
+    }
+    .sv-theme .comment {
+        padding: 0.5rem 0.75rem;
+    }
+    .sv-theme .button {
+        padding: 0.5rem 1.25rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+}
+
+/* Keeps user-styled content inside its own box. Users cannot target these. */
+.sv-jail {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    contain: paint;
+}
