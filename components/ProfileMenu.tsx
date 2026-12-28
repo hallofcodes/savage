@@ -13,6 +13,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { faCss3Alt } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { IconProp } from "@fortawesome/fontawesome-svg-core";
 
 export default function ProfileMenu({
   handle,
@@ -46,12 +47,14 @@ export default function ProfileMenu({
     };
   }, []);
 
-  const links = [
+  type NavLink = [string, string, IconProp];
+
+  const links: NavLink[] = [
     [`/u/${handle}`, "My public page", faUser],
     ["/dashboard", "Inbox", faInbox],
     ["/dashboard/appearance", "Appearance", faCss3Alt],
     ["/dashboard/key", "My key", faKey],
-    ...(admin ? [["/admin", "Admin", faShield]] : []),
+    ...(admin ? ([["/admin", "Admin", faShield]] satisfies NavLink[]) : []),
   ];
 
   return (

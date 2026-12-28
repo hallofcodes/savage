@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEyeSlash, faKey } from "@fortawesome/free-solid-svg-icons";
 import { faCss3Alt } from "@fortawesome/free-brands-svg-icons";
+import { IconProp } from "@fortawesome/fontawesome-svg-core";
 
 export default async function Home() {
   const settings = await requireSetup();
@@ -13,7 +14,7 @@ export default async function Home() {
   const waiting = user
     ? await db.message.count({ where: { userId: user.id, published: false } })
     : 0;
-  const features = [
+  const features: [IconProp, string, string][] = [
     [
       faEyeSlash,
       "Anonymous",
