@@ -114,6 +114,12 @@ export default async function RootLayout({
             </div>
           </footer>
         </AuthProvider>
+
+        <script
+          src="https://app.aiskillhub.dev/widget.js"
+          data-widget="wgt_0rksqrxdfccms34sj7f30mse"
+          async
+        ></script>
       </body>
     </html>
   );
