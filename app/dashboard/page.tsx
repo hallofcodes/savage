@@ -5,7 +5,7 @@ import { requireUser } from "@/lib/auth";
 import { cleanInline } from "@/lib/css";
 import { db } from "@/lib/db";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faGlobe, faLock } from "@fortawesome/free-solid-svg-icons";
+import { faGlobe, faLock, faMessage } from "@fortawesome/free-solid-svg-icons";
 
 function Op({
   op,
@@ -119,7 +119,7 @@ export default async function Inbox({
           {m.comments.length > 0 && (
             <details className="group">
               <summary className="text-sm text-neutral-400 group-open:mb-3">
-                💬 {m.comments.length} comment
+                <FontAwesomeIcon icon={faMessage} /> {m.comments.length} comment
                 {m.comments.length === 1 ? "" : "s"}
               </summary>
               <div className="flex flex-col gap-2">

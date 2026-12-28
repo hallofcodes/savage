@@ -15,7 +15,7 @@ export default async function DashboardLayout({
   return (
     <div className="wrap space-y-6 py-8">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <h1 className="text-3xl font-black">Hey, {user.name} 🔥</h1>
+        <h1 className="text-3xl font-black">Hey, {user.name}</h1>
         <ShareLink handle={user.handle} />
       </div>
 

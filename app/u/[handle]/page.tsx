@@ -4,6 +4,8 @@ import Profile from "@/components/Profile";
 import { requireSetup } from "@/lib/auth";
 import { cleanInline } from "@/lib/css";
 import { db } from "@/lib/db";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faMessage } from "@fortawesome/free-solid-svg-icons";
 
 export default async function Public({
   params,
@@ -71,7 +73,9 @@ export default async function Public({
             </div>
           ))}
           <div className="flex items-center justify-between gap-2">
-            <span className="text-sm opacity-60">💬 {m.comments.length}</span>
+            <span className="text-sm opacity-60">
+              <FontAwesomeIcon icon={faMessage} /> {m.comments.length}
+            </span>
             {m.commentsOpen ? (
               <WriteButton
                 kind="comment"

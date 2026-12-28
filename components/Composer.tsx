@@ -34,10 +34,12 @@ function Write({
   kind,
   id,
   close,
+  refresh,
 }: {
   kind: "message" | "comment";
   id: string;
   close: () => void;
+  refresh: () => void;
 }) {
   const isMessage = kind === "message";
   const { state, pending, onSubmit } = useForm(
@@ -47,7 +49,7 @@ function Write({
   const [style, setStyle] = useState("");
   const max = isMessage ? 500 : 300;
 
-  if (state.ok) return <Done text={state.ok} close={close} />;
+  if (state.ok) return <Done text={state.ok} close={refresh} />;
 
   return (
     <form onSubmit={onSubmit} className="space-y-3">
@@ -137,7 +139,16 @@ export function WriteButton({
       </button>
       {open && (
         <Modal title={title} onClose={() => setOpen(false)}>
-          <Write kind={kind} id={id} close={() => setOpen(false)} />
+          <Write
+            kind={kind}
+            id={id}
+            close={() => setOpen(false)}
+            refresh={() => {
+              if (typeof window !== "undefined") {
+                window.location.reload();
+              }
+            }}
+          />
         </Modal>
       )}
     </>

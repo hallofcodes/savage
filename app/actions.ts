@@ -140,10 +140,15 @@ export async function sendMessage(_: State, f: FormData): Promise<State> {
     return { error: "This inbox is full." };
 
   await db.message.create({
-    data: { userId: user.id, body, style: text(f, "style", 600) },
+    data: {
+      userId: user.id,
+      body,
+      style: text(f, "style", 600),
+      published: true,
+    },
   });
 
-  return { ok: "Sent anonymously 🔥 It appears if they publish it." };
+  return { ok: "Sent anonymously 🔥!" };
 }
 
 const visible = (id: string) =>
@@ -231,7 +236,7 @@ export async function moderate(f: FormData) {
         data: { commentsOpen: !m.commentsOpen },
       });
   }
-  
+
   revalidatePath("/dashboard");
 }
 
@@ -245,7 +250,7 @@ export async function saveProfile(_: State, f: FormData): Promise<State> {
       css: text(f, "css", 5000),
     },
   });
-  
+
   revalidatePath("/", "layout");
   return { ok: "Saved" };
 }
@@ -258,17 +263,17 @@ export async function newKey(): Promise<State> {
     db.session.deleteMany({ where: { userId: user.id } }),
   ]);
   await startSession(user.id);
-  
+
   return { key, handle: user.handle };
 }
 
 export async function deleteAccount() {
   const user = await requireUser();
-  
+
   if (user.role === "admin") return;
   await endSession();
   await db.user.delete({ where: { id: user.id } });
-  
+
   redirect("/");
 }
 
@@ -282,7 +287,7 @@ export async function saveSettings(_: State, f: FormData): Promise<State> {
       registrationOpen: f.get("registrationOpen") === "on",
     },
   });
-  
+
   revalidatePath("/", "layout");
   return { ok: "Saved" };
 }
@@ -297,7 +302,7 @@ export async function savePages(_: State, f: FormData): Promise<State> {
       guidelines: text(f, "guidelines", 20000),
     },
   });
-  
+
   revalidatePath("/", "layout");
   return { ok: "Saved" };
 }
@@ -307,7 +312,7 @@ export async function adminAction(f: FormData) {
   const id = text(f, "id", 40);
   const op = f.get("op");
   const target = { id, role: "user" }; // the admin account can never be targeted
-  
+
   if (op === "suspend" || op === "restore") {
     await db.user.updateMany({
       where: target,
@@ -323,6 +328,6 @@ export async function adminAction(f: FormData) {
       await db.comment.deleteMany({ where: { id: r.commentId } });
     else if (r) await db.message.deleteMany({ where: { id: r.messageId } });
   }
-  
+
   revalidatePath("/admin", "layout");
 }
