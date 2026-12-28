@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Setting {
+  id               Int     @id @default(1)
+  siteName         String  @default("Savage")
+  tagline          String  @default("If you want to be savage")
+  registrationOpen Boolean @default(true)
+  terms            String
+  privacy          String
+  guidelines       String
+}
+
+model User {
+  id        String    @id @default(cuid())
+  handle    String    @unique
+  name      String
+  bio       String    @default("")
+  css       String
+  keyHash   String    @unique
+  role      String    @default("user")
+  suspended Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  sessions  Session[]
+  messages  Message[]
+}
+
+model Session {
+  id        String   @id // SHA-256 of the cookie token
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+}
+
+model Message {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body         String
+  style        String    @default("")
+  published    Boolean   @default(false)
+  commentsOpen Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  comments     Comment[]
+  reports      Report[]
+
+  @@index([userId, createdAt])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  body      String
+  style     String   @default("")
+  hidden    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  reports   Report[]
+
+  @@index([messageId])
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  commentId String?
+  comment   Comment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  reason    String
+  createdAt DateTime @default(now())
+}

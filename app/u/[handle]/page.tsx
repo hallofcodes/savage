@@ -1,20 +1,32 @@
 import { notFound } from "next/navigation";
-import { addComment, sendMessage } from "@/app/actions";
-import AnonForm from "@/components/AnonForm";
+import { ReportButton, WriteButton } from "@/components/Composer";
 import Profile from "@/components/Profile";
+import { requireSetup } from "@/lib/auth";
 import { cleanInline } from "@/lib/css";
-import { db } from "@/lib/store";
+import { db } from "@/lib/db";
 
 export default async function Public({
   params,
 }: {
   params: Promise<{ handle: string }>;
 }) {
-  const user = db.users.get((await params).handle.toLowerCase());
-  if (!user) notFound();
-  
-  const wall = user.messages.filter((m) => m.published);
-  
+  await requireSetup();
+  const user = await db.user.findUnique({
+    where: { handle: (await params).handle.toLowerCase() },
+    include: {
+      messages: {
+        where: { published: true },
+        orderBy: { createdAt: "desc" },
+        take: 50,
+        include: {
+          comments: { where: { hidden: false }, orderBy: { createdAt: "asc" } },
+        },
+      },
+    },
+  });
+
+  if (!user || user.suspended) notFound();
+
   return (
     <Profile
       css={user.css}
@@ -22,49 +34,57 @@ export default async function Public({
       handle={user.handle}
       bio={user.bio}
     >
-      <div className="card send-box">
-        <AnonForm
-          action={sendMessage}
-          hidden={{ handle: user.handle }}
-          max={500}
-          submit="Send anonymously"
-          placeholder={`Say something savage to ${user.name}…`}
-        />
+      <div className="send-box card flex flex-col items-center gap-3 text-center">
+        <p>Got something to say? {user.name} won’t know it was you.</p>
+        <WriteButton
+          kind="message"
+          id={user.handle}
+          title={`Message ${user.name}`}
+          className="button"
+        >
+          🔥 Send anonymous message
+        </WriteButton>
       </div>
-      {wall.length === 0 && (
+      {user.messages.length === 0 && (
         <p className="text-center opacity-60">Nothing published yet.</p>
       )}
-      {wall.map((m) => (
-        <article key={m.id} className="card space-y-3">
-          <div
-            className="message sv-jail rounded-lg p-2 break-words whitespace-pre-wrap"
-            style={cleanInline(m.style)}
-          >
-            {m.body}
+      {user.messages.map((m) => (
+        <article key={m.id} className="card flex flex-col gap-3">
+          <div className="flex items-start gap-2">
+            <div
+              className="message sv-jail flex-1 rounded-lg p-2 break-words whitespace-pre-wrap"
+              style={cleanInline(m.style)}
+            >
+              {m.body}
+            </div>
+            <ReportButton messageId={m.id} />
           </div>
-          {m.comments
-            .filter((c) => !c.hidden)
-            .map((c) => (
-              <div key={c.id} className="comment">
-                <div
-                  className="sv-jail rounded break-words whitespace-pre-wrap"
-                  style={cleanInline(c.style)}
-                >
-                  {c.body}
-                </div>
+          {m.comments.map((c) => (
+            <div key={c.id} className="comment flex items-start gap-2">
+              <div
+                className="sv-jail flex-1 rounded break-words whitespace-pre-wrap"
+                style={cleanInline(c.style)}
+              >
+                {c.body}
               </div>
-            ))}
-          {m.commentsOpen ? (
-            <AnonForm
-              action={addComment}
-              hidden={{ handle: user.handle, messageId: m.id }}
-              max={300}
-              submit="Comment"
-              placeholder="Add an anonymous comment…"
-            />
-          ) : (
-            <p className="text-sm opacity-60">Comments are closed.</p>
-          )}
+              <ReportButton messageId={m.id} commentId={c.id} />
+            </div>
+          ))}
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm opacity-60">💬 {m.comments.length}</span>
+            {m.commentsOpen ? (
+              <WriteButton
+                kind="comment"
+                id={m.id}
+                title="Anonymous comment"
+                className="button"
+              >
+                Comment
+              </WriteButton>
+            ) : (
+              <span className="text-sm opacity-60">Comments closed</span>
+            )}
+          </div>
         </article>
       ))}
     </Profile>

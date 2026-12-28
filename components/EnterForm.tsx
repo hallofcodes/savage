@@ -1,8 +1,11 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import jsQR from "jsqr";
 import { signIn } from "@/app/actions";
+import { useForm } from "./useForm";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faFile } from "@fortawesome/free-solid-svg-icons";
 
 const keyFrom = (s: string) => s.trim().split("#k=").pop()!;
 
@@ -19,14 +22,23 @@ async function decode(file: File) {
 }
 
 export default function EnterForm() {
-  const [state, action, pending] = useActionState(signIn, {});
+  const { state, pending, run } = useForm(signIn);
   const [scanned, setScanned] = useState("");
   const [fileError, setFileError] = useState("");
+  const [over, setOver] = useState(false);
 
   const submit = (key: string) => {
     const f = new FormData();
     f.set("key", key);
-    startTransition(() => action(f));
+    startTransition(() => run(f));
+  };
+
+  const read = async (file?: File) => {
+    if (!file) return;
+    setFileError("");
+    const data = await decode(file).catch(() => undefined);
+    if (data) submit(keyFrom(data));
+    else setFileError("No QR code found in that image.");
   };
 
   // Arrived by scanning with a phone camera. Ask before signing in.
@@ -38,7 +50,7 @@ export default function EnterForm() {
   }, []);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {scanned && (
         <button
           className="btn w-full"
@@ -48,21 +60,30 @@ export default function EnterForm() {
           Enter with scanned key 🔥
         </button>
       )}
-      <label className="block cursor-pointer rounded-2xl border-2 border-dashed border-neutral-700 p-8 text-center hover:border-orange-500">
-        <span className="text-3xl">📁</span>
-        <span className="mt-2 block font-bold">Upload your key file</span>
+      <label
+        onDragOver={(e) => {
+          e.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setOver(false);
+          read(e.dataTransfer.files[0]);
+        }}
+        className={`flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed p-8 transition hover:border-orange-500 focus-within:border-orange-500 ${over ? "border-orange-500 bg-orange-500/10" : "border-neutral-700"}`}
+      >
+        <span className="text-4xl">
+          <FontAwesomeIcon icon={faFile} />
+        </span>
+        <span className="font-bold">Drop or choose your key file</span>
         <input
           type="file"
           accept="image/*"
           className="sr-only"
-          onChange={async (e) => {
-            const file = e.target.files?.[0];
+          onChange={(e) => {
+            read(e.target.files?.[0]);
             e.target.value = "";
-            if (!file) return;
-            setFileError("");
-            const data = await decode(file).catch(() => undefined);
-            if (data) submit(keyFrom(data));
-            else setFileError("No QR code found in that image.");
           }}
         />
       </label>
@@ -75,7 +96,7 @@ export default function EnterForm() {
       >
         <input
           name="key"
-          type="password"
+          type="text"
           className="field"
           placeholder="or paste your key link"
           aria-label="Key"
@@ -85,7 +106,7 @@ export default function EnterForm() {
           Enter
         </button>
       </form>
-      <p role="alert" className="text-center text-red-400">
+      <p role="alert" className="text-center text-sm text-red-400">
         {fileError || state.error}
       </p>
     </div>

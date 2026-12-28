@@ -1,26 +1,82 @@
 import Link from "next/link";
+import { AuthButton } from "@/components/AuthModals";
+import ShareLink from "@/components/ShareLink";
+import { currentUser, requireSetup } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faEyeSlash, faKey } from "@fortawesome/free-solid-svg-icons";
+import { faCss3Alt } from "@fortawesome/free-brands-svg-icons";
 
-export default function Home() {
+export default async function Home() {
+  const settings = await requireSetup();
+  const user = await currentUser();
+  const waiting = user
+    ? await db.message.count({ where: { userId: user.id, published: false } })
+    : 0;
+  const features = [
+    [
+      faEyeSlash,
+      "Anonymous",
+      "Nobody signs their name. You decide what goes public.",
+    ],
+    [
+      faKey,
+      "Your QR is your key",
+      "No email, no password. One image gets you back in.",
+    ],
+    [faCss3Alt, "Style it", "Theme your page and messages with your own CSS."],
+  ];
+
   return (
-    <section className="mx-auto max-w-2xl px-4 py-20 text-center">
-      <div className="text-8xl">🔥</div>
-      <h1 className="mt-6 text-5xl font-black sm:text-6xl">
-        If you want to be{" "}
-        <span className="bg-gradient-to-r from-orange-500 to-amber-300 bg-clip-text text-transparent">
-          savage
-        </span>
-      </h1>
-      <p className="mt-4 text-neutral-400">
-        Anonymous messages. No email, no password. Your QR code is your key.
-      </p>
-      <Link href="/create" className="btn mt-10 text-lg">
-        Create a Savage Account
-      </Link>
-      <p className="mt-4 text-sm">
-        <Link href="/enter" className="text-neutral-400 underline">
-          I already have a key
-        </Link>
-      </p>
-    </section>
+    <div className="wrap py-16">
+      <section className="flex flex-col items-center gap-5 text-center">
+        <div className="text-7xl">🔥</div>
+        <h1 className="max-w-3xl bg-gradient-to-r from-orange-500 to-amber-300 bg-clip-text pb-2 text-5xl font-black text-transparent sm:text-6xl">
+          {settings.tagline}
+        </h1>
+        {user ? (
+          <div className="flex w-full max-w-md flex-col gap-3">
+            <p className="text-neutral-400">
+              Welcome back, <b className="text-neutral-100">{user.name}</b>.{" "}
+              {waiting} private message{waiting === 1 ? "" : "s"} waiting.
+            </p>
+            <ShareLink handle={user.handle} />
+            <Link href="/dashboard" className="btn">
+              Open my inbox
+            </Link>
+          </div>
+        ) : (
+          <div className="flex flex-wrap justify-center gap-3">
+            {settings.registrationOpen ? (
+              <AuthButton kind="signup" className="btn text-lg">
+                Create a Savage Account
+              </AuthButton>
+            ) : (
+              <p className="w-full text-neutral-400">
+                Sign-ups are closed right now.
+              </p>
+            )}
+            <AuthButton kind="enter" className="ghost !px-6 !text-base">
+              I have a key
+            </AuthButton>
+          </div>
+        )}
+      </section>
+
+      <section className="mt-20 flex flex-col gap-4 md:flex-row">
+        {features.map(([icon, title, body]) => (
+          <div
+            key={title}
+            className="panel group flex-1 transition hover:-translate-y-1 hover:border-orange-500/60"
+          >
+            <div className="text-3xl">
+              <FontAwesomeIcon icon={icon} />
+            </div>
+            <h2 className="mt-3 font-black">{title}</h2>
+            <p className="mt-1 text-sm text-neutral-400">{body}</p>
+          </div>
+        ))}
+      </section>
+    </div>
   );
 }

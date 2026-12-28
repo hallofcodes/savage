@@ -149,3 +149,30 @@ export const DEFAULT_CSS = `.page { background: linear-gradient(180deg, #1a0b05,
 .card { background: #171717; border: 1px solid #3f2a1d; border-radius: 16px; }
 .comment { background: #222222; border-radius: 10px; }
 .button { background: linear-gradient(90deg, #ff4d00, #ff9500); color: #111111; border-radius: 999px; }`;
+
+export const THEMES: [string, string][] = [
+  ["🔥 Ember", DEFAULT_CSS],
+  [
+    "💜 Neon",
+    `.page { background: #0b0014; color: #f5d0fe; }
+.name { color: #e879f9; text-shadow: 0 0 16px #d946ef; }
+.card { background: #16002a; border: 1px solid #a21caf; border-radius: 16px; }
+.comment { background: #250042; border-radius: 10px; }
+.button { background: #d946ef; color: #16002a; border-radius: 999px; }`,
+  ],
+  [
+    "🧊 Ice",
+    `.page { background: linear-gradient(180deg, #e0f2fe, #f8fafc); color: #0c4a6e; }
+.name { color: #0369a1; }
+.card { background: #ffffff; border: 1px solid #bae6fd; border-radius: 16px; }
+.comment { background: #f0f9ff; border-radius: 10px; }
+.button { background: #0284c7; color: #ffffff; border-radius: 999px; }`,
+  ],
+  [
+    "🖥️ Terminal",
+    `.page { background: #000000; color: #4ade80; font-family: monospace; }
+.card { border: 1px dashed #166534; border-radius: 4px; }
+.comment { background: #052e16; }
+.button { background: #22c55e; color: #000000; border-radius: 4px; }`,
+  ],
+];

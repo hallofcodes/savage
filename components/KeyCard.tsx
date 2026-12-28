@@ -44,6 +44,7 @@ export default function KeyCard({
   useEffect(() => {
     drawCard(secret, handle).then(setUrl);
   }, [secret, handle]);
+
   useEffect(() => {
     if (url && downloaded.current !== url) {
       downloaded.current = url;
@@ -52,7 +53,7 @@ export default function KeyCard({
   }, [url]);
 
   if (!url) return <p>Forging your key…</p>;
-  
+
   return (
     <div className="space-y-4 text-center">
       {/* eslint-disable-next-line @next/next/no-img-element */}

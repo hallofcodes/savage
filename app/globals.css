@@ -4,27 +4,46 @@
     body {
         @apply bg-neutral-950 text-neutral-100 antialiased;
     }
+    button:not(:disabled),
+    summary {
+        cursor: pointer;
+    }
+}
+
+@utility ghost {
+    @apply disabled:opacity-40 inline-flex items-center justify-center gap-2 rounded-full border border-neutral-700 px-4 py-1.5 text-sm font-medium transition hover:border-orange-500 hover:bg-orange-500/10;
+}
+
+@utility danger {
+    @apply ghost text-red-400 hover:border-red-500 hover:bg-red-500/10;
 }
 
 @layer components {
+    .wrap {
+        @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+    }
+    .panel {
+        @apply rounded-2xl border border-neutral-800 bg-neutral-900/60 p-5;
+    }
     .field {
-        @apply w-full rounded-xl border border-neutral-700 bg-neutral-900 px-4 py-2.5 text-neutral-100 outline-none focus:border-orange-500;
+        @apply w-full rounded-xl border border-neutral-700 bg-neutral-900 px-4 py-2.5 text-neutral-100 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/30;
     }
     .btn {
-        @apply inline-block cursor-pointer rounded-full bg-gradient-to-r from-orange-600 to-amber-400 px-5 py-2.5 font-bold text-neutral-950 disabled:opacity-50;
+        @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-orange-600 to-amber-400 px-5 py-2.5 font-bold text-neutral-950 transition hover:brightness-110 disabled:opacity-50;
     }
-    .ghost {
-        @apply inline-block cursor-pointer rounded-full border border-neutral-700 px-4 py-1.5 text-sm hover:border-orange-500;
+    .segment {
+        @apply inline-flex gap-1 rounded-full border border-neutral-800 bg-neutral-900 p-1 text-sm;
     }
 }
 
 /* Theme defaults sit in the base layer so a user's own CSS always wins. */
 @layer base {
     .sv-theme {
-        min-height: 80vh;
-        padding: 2rem 1rem;
+        min-height: 75vh;
+        padding: 2.5rem 1rem;
     }
     .sv-theme .avatar {
+        display: inline-flex;
         font-size: 3.5rem;
     }
     .sv-theme .name {
@@ -35,7 +54,7 @@
         opacity: 0.6;
     }
     .sv-theme .card {
-        padding: 1rem;
+        padding: 1.25rem;
     }
     .sv-theme .message {
         font-size: 1.125rem;
@@ -56,4 +75,27 @@
     isolation: isolate;
     overflow: hidden;
     contain: paint;
+}
+
+html {
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-body), system-ui, sans-serif;
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--font-heading), system-ui, sans-serif;
 }

@@ -1,36 +1,36 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { newKey, signOut, type State } from "@/app/actions";
+import { useState } from "react";
+import { newKey, type State } from "@/app/actions";
+import Confirm from "./Confirm";
 import KeyCard from "./KeyCard";
+import Modal from "./Modal";
 
 export default function KeyPanel() {
   const [result, setResult] = useState<State>({});
-  const [pending, start] = useTransition();
-  
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        <button
-          className="ghost"
-          disabled={pending}
-          onClick={() => {
-            if (
-              confirm(
-                "Replace your key? The old file stops working and other devices are signed out.",
-              )
-            ) {
-              start(async () => setResult(await newKey()));
-            }
+    <>
+      <Confirm
+        className="btn"
+        label="Issue a new key"
+        title="Replace your key?"
+        body="Your old QR file stops working and other devices are signed out."
+        action={async () => setResult(await newKey())}
+      />
+      {result.key && (
+        <Modal
+          title="Save your new key"
+          onClose={() => {
+            if (confirm("Did you save your key? It cannot be shown again."))
+              setResult({});
           }}
         >
-          Issue a new key
-        </button>
-        <form action={signOut}>
-          <button className="ghost">Sign out</button>
-        </form>
-      </div>
-      {result.key && <KeyCard secret={result.key} handle={result.handle!} />}
-    </div>
+          <div className="flex flex-col items-center gap-3">
+            <KeyCard secret={result.key} handle={result.handle!} />
+          </div>
+        </Modal>
+      )}
+    </>
   );
 }

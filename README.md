@@ -4,10 +4,8 @@ Lightweight customizable anonymous messaging platform built with NextJs and no a
 
 ## Run
     npm install
-    npm run dev      # http://localhost:3000
-    npm run build && npm start
+    npm run dev                       # http://localhost:3000
+    npm run build && npm start        # production
 
-Set `COOKIE_SECURE=true` when serving over HTTPS.
-
-To scan the key with a phone, open the site from your computer's network address
-(e.g. http://192.168.1.10:3000) before creating the account.
+Both `dev` and `start` apply database migrations first.
+Copy `.env.example` to `.env` to change settings.
