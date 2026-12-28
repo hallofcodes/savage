@@ -55,7 +55,7 @@ export default async function RootLayout({
                 href="/"
                 className="truncate text-xl font-black tracking-tight"
               >
-                🔥 {site}
+                {site}
               </Link>
               {user ? (
                 <ProfileMenu
@@ -83,7 +83,7 @@ export default async function RootLayout({
           <footer className="border-t border-neutral-900">
             <div className="wrap flex flex-col items-center justify-between gap-3 py-6 text-sm text-neutral-500 sm:flex-row">
               <p>
-                &copy; {new Date().getFullYear()} 🔥 {site}. All Rights Reserved
+                &copy; {new Date().getFullYear()} {site}. All Rights Reserved
               </p>
               <nav className="flex flex-wrap justify-center gap-5">
                 <Link href="/legal/terms" className="hover:text-orange-400">
