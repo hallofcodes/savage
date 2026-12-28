@@ -1,8 +1,23 @@
 import { SettingsForm } from "@/components/AdminForms";
 import { requireAdmin, requireSetup } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { Suspense } from "react";
 
-export default async function Overview() {
+export default function Overview() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-neutral-700 border-t-blue-500" />
+        </div>
+      }
+    >
+      <AuthenticatedOverview />
+    </Suspense>
+  );
+}
+
+async function AuthenticatedOverview() {
   await requireAdmin();
   const s = await requireSetup();
   const [users, messages, comments, reports] = await Promise.all([
@@ -27,7 +42,7 @@ export default async function Overview() {
           </div>
         ))}
       </div>
-      
+
       <SettingsForm
         s={{
           siteName: s.siteName,

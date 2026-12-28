@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { db } from "./db";
+import { connection } from "next/server";
 
 const COOKIE = "savage_session";
 const MAX_AGE = 60 * 60 * 24 * 365;
@@ -37,13 +38,19 @@ export async function endSession() {
 }
 
 export const currentUser = cache(async () => {
+  await connection();
+
   const id = (await cookies()).get(COOKIE)?.value;
   if (!id) return null;
+
   const s = await db.session.findUnique({
     where: { id: hash(id) },
     include: { user: true },
   });
-  return s && s.expiresAt > new Date() && !s.user.suspended ? s.user : null;
+
+  return s && s.expiresAt.getTime() > Date.now() && !s.user.suspended
+    ? s.user
+    : null;
 });
 
 export async function requireUser() {

@@ -6,8 +6,27 @@ import {
   faLegal,
   faUsers,
 } from "@fortawesome/free-solid-svg-icons";
+import { Suspense } from "react";
 
-export default async function AdminLayout({
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-neutral-700 border-t-blue-500" />
+        </div>
+      }
+    >
+      <AuthenticatedAdminLayout children={children} />
+    </Suspense>
+  );
+}
+
+async function AuthenticatedAdminLayout({
   children,
 }: {
   children: React.ReactNode;

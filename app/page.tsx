@@ -8,10 +8,25 @@ import { faEyeSlash, faKey } from "@fortawesome/free-solid-svg-icons";
 import { faCss3Alt } from "@fortawesome/free-brands-svg-icons";
 import { IconProp } from "@fortawesome/fontawesome-svg-core";
 import { pageMetadata } from "@/lib/pages";
+import { Suspense } from "react";
 
 export const metadata = pageMetadata("/");
 
-export default async function Home() {
+export default function Home() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-neutral-700 border-t-blue-500" />
+        </div>
+      }
+    >
+      <AuthenticatedHome />
+    </Suspense>
+  );
+}
+
+async function AuthenticatedHome() {
   const settings = await requireSetup();
   const user = await currentUser();
   const waiting = user

@@ -2,8 +2,23 @@ import { adminAction } from "@/app/actions";
 import Confirm from "@/components/Confirm";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { Suspense } from "react";
 
-export default async function Reports() {
+export default function Reports() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-neutral-700 border-t-blue-500" />
+        </div>
+      }
+    >
+      <AuthenticatedReports />
+    </Suspense>
+  );
+}
+
+async function AuthenticatedReports() {
   await requireAdmin();
 
   const reports = await db.report.findMany({

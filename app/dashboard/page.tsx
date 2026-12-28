@@ -6,6 +6,7 @@ import { cleanInline } from "@/lib/css";
 import { db } from "@/lib/db";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faGlobe, faLock, faMessage } from "@fortawesome/free-solid-svg-icons";
+import { Suspense } from "react";
 
 function Op({
   op,
@@ -35,7 +36,25 @@ const FILTERS: [string, string][] = [
   ["published", "Published"],
 ];
 
-export default async function Inbox({
+export default function Inbox({
+  searchParams,
+}: {
+  searchParams: Promise<{ show?: string }>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-neutral-700 border-t-blue-500" />
+        </div>
+      }
+    >
+      <AuthenticatedInbox searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function AuthenticatedInbox({
   searchParams,
 }: {
   searchParams: Promise<{ show?: string }>;
