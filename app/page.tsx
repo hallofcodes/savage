@@ -7,6 +7,9 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEyeSlash, faKey } from "@fortawesome/free-solid-svg-icons";
 import { faCss3Alt } from "@fortawesome/free-brands-svg-icons";
 import { IconProp } from "@fortawesome/fontawesome-svg-core";
+import { pageMetadata } from "@/lib/pages";
+
+export const metadata = pageMetadata("/");
 
 export default async function Home() {
   const settings = await requireSetup();
@@ -38,8 +41,7 @@ export default async function Home() {
         {user ? (
           <div className="flex w-full max-w-md flex-col gap-3">
             <p className="text-neutral-400">
-              Welcome back, <b className="text-neutral-100">{user.name}</b>.{" "}
-              {waiting} private message{waiting === 1 ? "" : "s"} waiting.
+              Welcome back, <b className="text-neutral-100">{user.name}</b>.
             </p>
             <ShareLink handle={user.handle} />
             <Link href="/dashboard" className="btn">

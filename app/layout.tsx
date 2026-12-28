@@ -10,6 +10,8 @@ import { Maven_Pro, Sora } from "next/font/google";
 
 config.autoAddCss = false;
 
+export const instant = false;
+
 const mavenPro = Maven_Pro({
   subsets: ["latin"],
   display: "swap",
@@ -22,9 +24,8 @@ const sora = Sora({
   variable: "--font-heading",
 });
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
+  metadataBase: new URL("https://savage.hallofcodes.org"),
   title: "Savage 🔥",
   description: "If you want to be savage",
 };

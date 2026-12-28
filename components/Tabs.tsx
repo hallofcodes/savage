@@ -2,6 +2,7 @@
 
 import { IconProp } from "@fortawesome/fontawesome-svg-core";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import type { Route } from "next";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -10,7 +11,7 @@ export default function Tabs({
   items,
 }: {
   label: string;
-  items: [string, string, IconProp][];
+  items: [Route, string, IconProp][];
 }) {
   const path = usePathname();
 

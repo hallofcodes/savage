@@ -6,6 +6,16 @@ import { cleanInline } from "@/lib/css";
 import { db } from "@/lib/db";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMessage } from "@fortawesome/free-solid-svg-icons";
+import { pageMetadata } from "@/lib/pages";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ handle: string }>;
+}) {
+  const { handle } = await params;
+  return pageMetadata(`/u/${handle.toLowerCase()}`);
+}
 
 export default async function Public({
   params,

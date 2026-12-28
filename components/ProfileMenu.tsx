@@ -14,6 +14,7 @@ import {
 import { faCss3Alt } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { IconProp } from "@fortawesome/fontawesome-svg-core";
+import type { Route } from "next";
 
 export default function ProfileMenu({
   handle,
@@ -47,10 +48,10 @@ export default function ProfileMenu({
     };
   }, []);
 
-  type NavLink = [string, string, IconProp];
+  type NavLink = [Route, string, IconProp];
 
   const links: NavLink[] = [
-    [`/u/${handle}`, "My public page", faUser],
+    [`/u/${handle}` as Route, "My public page", faUser],
     ["/dashboard", "Inbox", faInbox],
     ["/dashboard/appearance", "Appearance", faCss3Alt],
     ["/dashboard/key", "My key", faKey],

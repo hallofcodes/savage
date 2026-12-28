@@ -1,0 +1,6 @@
+# hello my dear crawlers
+
+User-Agent: *
+Allow: /
+
+Sitemap: https://savage.hallofcodes.org/sitemap.xml
